@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Bookings')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('bookings')}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <h1>My Bookings</h1>
+        <p th:if="${currentUser != null}">
+            Bookings for <strong th:text="${currentUser.fullName}">Student</strong>
+            (<span th:text="${currentUser.email}">email</span>).
+        </p>
+    </div>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>All reservations</h2>
+                <p>Every pass you booked, newest first.</p>
+            </div>
+            <a class="panel-link" th:href="@{/dashboard}">Back to dashboard &rarr;</a>
+        </div>
+
+        <div class="panel-body tight">
+            <div class="empty-state" th:if="${#lists.isEmpty(bookings)}">
+                <strong>No bookings yet</strong>
+                <span>You have not booked any event tickets yet.</span>
+                <div style="margin-top: 0.9rem;">
+                    <a class="btn btn-primary btn-sm" th:href="@{/events}">Browse upcoming events</a>
+                </div>
+            </div>
+
+            <div class="table-wrap" th:if="${!#lists.isEmpty(bookings)}">
+                <table class="data-table table-compact">
+                    <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Event</th>
+                        <th>Date &amp; Time</th>
+                        <th>Tickets</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${bookings}" th:with="p=${payments.get(b.id)}">
+                        <td><span class="mono cell-strong" th:text="${b.bookingReference}">CH-123456</span></td>
+                        <td th:text="${b.event.title}">Event</td>
+                        <td th:text="${b.event.eventDateTime != null ? #temporals.format(b.event.eventDateTime, 'EEE, MMM d, yyyy • h:mm a') : ''}">Date</td>
+                        <td th:text="${b.ticketQuantity}">1</td>
+                        <td th:text="${(b.totalAmount == null or b.totalAmount.signum() == 0) ? 'Free (0.00 EGP)' : #numbers.formatDecimal(b.totalAmount, 1, 2) + ' EGP'}">10.00 EGP</td>
+                        <td>
+                            <span th:if="${p != null}" th:text="${p.cardLabel}">Visa •••• 4242</span>
+                            <span class="cell-sub" th:if="${p != null}" th:text="${p.refunded} ? 'Refunded' : (${p.pendingPayment} ? 'Awaiting cash payment' : (${p.failed} ? 'Not paid' : 'Paid'))">Paid</span>
+                            <span class="cell-sub" th:if="${p == null}">No payment</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-success" th:if="${b.confirmed}">CONFIRMED</span>
+                            <span class="badge badge-danger" th:if="${b.cancelled}">CANCELLED</span>
+                            <span class="badge badge-warning" th:if="${b.pending}">AWAITING CASH PAYMENT</span>
+                            <span class="badge badge-danger" th:if="${b.expired}">EXPIRED</span>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-secondary btn-sm"
+                                   th:href="@{/bookings/confirmation/{ref}(ref=${b.bookingReference})}">View Pass</a>
+                                <form class="inline-form"
+                                      th:if="${b.confirmed or b.pending}"
+                                      th:action="@{/bookings/{ref}/cancel(ref=${b.bookingReference})}"
+                                      method="post"
+                                      data-confirm="Cancel this booking and release your tickets?">
+                                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

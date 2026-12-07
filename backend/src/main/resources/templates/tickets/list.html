@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Tickets')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('tickets')}"></header>
+<main class="container">
+    <div class="page-header"><h1>My Tickets</h1><p>One ticket per seat. Show the QR code at the door.</p></div>
+    <section class="panel"><div class="panel-body tight">
+        <div class="empty-state" th:if="${#lists.isEmpty(tickets)}"><strong>No tickets yet</strong><span>Tickets appear here after a booking is paid.</span></div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(tickets)}">
+            <table class="data-table table-compact">
+                <thead><tr><th>Code</th><th>Event</th><th>Date</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${tickets}">
+                    <td th:text="${t.ticketCode}">TKT-XXXX</td>
+                    <td th:text="${t.event.title}">Event</td>
+                    <td th:text="${t.event.eventDateTime != null ? #temporals.format(t.event.eventDateTime, 'EEE, MMM d, yyyy • h:mm a') : ''}">Date</td>
+                    <td th:text="${t.ticketStatus}">VALID</td>
+                    <td><a class="btn btn-secondary btn-sm" th:href="@{/tickets/{c}(c=${t.ticketCode})}">Open</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div></section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

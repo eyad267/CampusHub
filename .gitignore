@@ -1,0 +1,14 @@
+# Build & IDE artifacts
+backend/target/
+**/target/
+.idea/
+.vscode/
+*.iml
+*.log
+
+# Local secrets / database overrides
+backend/src/main/resources/application-local.properties
+
+# OS junk
+.DS_Store
+Thumbs.db

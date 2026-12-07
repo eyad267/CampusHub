@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Browse Events')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('events')}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <h1>Campus Events</h1>
+        <p>Search by event title, venue, or organizer, or filter by category.</p>
+    </div>
+
+    <section class="filter-card">
+        <form class="filter-form" th:action="@{/events}" method="get">
+            <div>
+                <label class="form-label" for="searchQuery">Search</label>
+                <input id="searchQuery"
+                       class="form-control"
+                       type="text"
+                       name="q"
+                       th:value="${query}"
+                       placeholder="e.g. Hackathon, Arena, Music...">
+            </div>
+
+            <div>
+                <label class="form-label" for="categorySelect">Category</label>
+                <select id="categorySelect" class="form-control" name="category">
+                    <option value="">All Categories</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat}"
+                            th:text="${cat}"
+                            th:selected="${cat == selectedCategory}">Category</option>
+                </select>
+            </div>
+
+            <div style="align-self: end;">
+                <button type="submit" class="btn btn-primary">Apply Filter</button>
+            </div>
+
+            <div style="align-self: end;" th:if="${!query.isEmpty() or !selectedCategory.isEmpty()}">
+                <a class="btn btn-secondary" th:href="@{/events}">Reset</a>
+            </div>
+        </form>
+    </section>
+
+    <nav class="category-pills" aria-label="Event categories">
+        <a class="pill"
+           th:classappend="${selectedCategory.isEmpty()} ? ' active'"
+           th:href="@{/events(q=${query})}">All</a>
+        <a class="pill"
+           th:each="cat : ${categories}"
+           th:classappend="${cat == selectedCategory} ? ' active'"
+           th:href="@{/events(category=${cat}, q=${query})}"
+           th:text="${cat}">Category</a>
+    </nav>
+
+    <div class="alert alert-warning" th:if="${#lists.isEmpty(events)}">
+        No matching campus events were found. Try clearing your search filter.
+    </div>
+
+    <div class="events-grid" th:if="${!#lists.isEmpty(events)}">
+        <th:block th:each="event : ${events}">
+            <article th:replace="~{fragments/layout :: eventCard(${event})}"></article>
+        </th:block>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

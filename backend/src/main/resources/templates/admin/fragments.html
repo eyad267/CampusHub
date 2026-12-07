@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<aside class="sidebar" th:fragment="sidebar(activeNav)">
+    <a class="sidebar-brand" th:href="@{/admin/dashboard}">
+        <span class="brand-mark"><img th:src="@{/css/muc-shield.png}" alt="MUC"></span>
+        <span class="sidebar-brand-text">
+            CampusHub
+            <span>Admin</span>
+        </span>
+    </a>
+
+    <nav class="sidebar-nav" aria-label="Admin navigation">
+        <span class="sidebar-label">Manage</span>
+
+        <a class="sidebar-link"
+           th:classappend="${activeNav == 'dashboard'} ? ' active'"
+           th:href="@{/admin/dashboard}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+            </svg>
+            Overview
+        </a>
+
+        <a class="sidebar-link"
+           th:classappend="${activeNav == 'events'} ? ' active'"
+           th:href="@{/admin/events}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                <path d="M8 3v4M16 3v4M3 11h18"></path>
+            </svg>
+            Events
+        </a>
+
+        <a class="sidebar-link"
+           th:classappend="${activeNav == 'bookings'} ? ' active'"
+           th:href="@{/admin/bookings}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"></path>
+                <path d="M13 5v2M13 11v2M13 17v2"></path>
+            </svg>
+            Bookings
+        </a>
+
+        <a class="sidebar-link"
+           th:classappend="${activeNav == 'users'} ? ' active'"
+           th:href="@{/admin/users}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.4"></circle>
+                <path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path>
+                <path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 20a6.5 6.5 0 0 0-2.2-4.9"></path>
+            </svg>
+            Accounts
+        </a>
+
+        <a class="sidebar-link"
+           th:classappend="${activeNav == 'payments'} ? ' active'"
+           th:href="@{/admin/payments}">Payments</a>
+
+        <a class="sidebar-link"
+           th:classappend="${activeNav == 'reports'} ? ' active'"
+           th:href="@{/admin/reports}">Reports</a>
+
+        <a class="sidebar-link"
+           th:classappend="${activeNav == 'checkin'} ? ' active'"
+           th:href="@{/admin/check-in}">Check-in</a>
+
+        <span class="sidebar-label">Storefront</span>
+
+        <a class="sidebar-link" th:href="@{/}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 11.5 12 4l9 7.5"></path>
+                <path d="M5.5 10.5V20h13v-9.5"></path>
+            </svg>
+            Public home
+        </a>
+
+        <a class="sidebar-link" th:href="@{/events}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            Browse events
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <span class="avatar" th:text="${currentUser != null ? #strings.substring(currentUser.fullName, 0, 1) : 'A'}">A</span>
+            <div>
+                <strong th:text="${currentUser != null ? currentUser.fullName : 'Administrator'}">Administrator</strong>
+                <span th:text="${currentUser != null ? currentUser.email : ''}">admin@campushub.edu</span>
+            </div>
+        </div>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch light / dark mode"><span class="tt-moon">&#9790; Dark</span><span class="tt-sun">&#9728; Light</span></button>
+        <form th:action="@{/logout}" method="post" style="margin: 0;">
+            <button type="submit" class="sidebar-logout">Log out</button>
+        </form>
+    </div>
+</aside>
+
+<header class="topbar" th:fragment="topbar">
+    <div>
+        <h1 th:text="${pageTitle} ?: 'Overview'">Overview</h1>
+        <p th:text="${pageSubtitle} ?: ''">Snapshot</p>
+    </div>
+    <div class="topbar-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch light / dark mode"><span class="tt-moon">&#9790; Dark</span><span class="tt-sun">&#9728; Light</span></button>
+        <a class="btn btn-secondary btn-sm" th:href="@{/events}" target="_blank" rel="noopener">Open storefront</a>
+        <a class="btn btn-primary btn-sm" th:href="@{/admin/events/new}">+ New event</a>
+    </div>
+</header>
+
+</body>
+</html>

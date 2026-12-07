@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('notifications')}"></header>
+<main class="container">
+    <div class="page-header"><h1>Notifications</h1></div>
+    <section class="panel"><div class="panel-body">
+        <form th:action="@{/notifications/read-all}" method="post"><button type="submit" class="btn btn-secondary btn-sm">Mark all as read</button></form>
+        <div class="empty-state" th:if="${#lists.isEmpty(notifications)}"><strong>Nothing yet</strong></div>
+        <div th:each="n : ${notifications}" style="margin-top: 1rem;">
+            <strong th:text="${n.title}">Title</strong>
+            <span th:if="${!n.read}"> (new)</span>
+            <div th:text="${n.message}">Message</div>
+            <small th:text="${#temporals.format(n.createdAt, 'MMM d, yyyy HH:mm')}">date</small>
+            <form th:if="${!n.read}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post" style="display:inline;"><button type="submit" class="btn btn-secondary btn-sm">Mark read</button></form>
+        </div>
+    </div></section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin overview')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('dashboard')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <main class="admin-content">
+            <div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}">Saved</div>
+            <div class="alert alert-danger" th:if="${errorMessage != null}" th:text="${errorMessage}">Error</div>
+
+            <section class="admin-hero" aria-label="Welcome">
+                <div class="admin-hero-text">
+                    <span class="admin-hero-tag">Admin console</span>
+                    <h2>Welcome back, <span th:text="${currentUser != null ? currentUser.fullName : 'Admin'}">Admin</span></h2>
+                    <p><b th:text="${dashboard.upcomingEvents}">0</b> upcoming events and <b th:text="${dashboard.bookingsLast7Days}">0</b> bookings in the last 7 days. Here is how CampusHub is doing.</p>
+                    <div class="admin-hero-actions">
+                        <a class="btn btn-light btn-sm" th:href="@{/admin/events/new}">+ New event</a>
+                        <a class="btn btn-ghost-light btn-sm" th:href="@{/admin/check-in}">Check-in</a>
+                        <a class="btn btn-ghost-light btn-sm" th:href="@{/admin/reports}">Reports</a>
+                    </div>
+                </div>
+                <div class="admin-hero-art" aria-hidden="true">
+                    <span class="cube-3d"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    <span class="orbit o1"></span><span class="orbit o2"></span>
+                </div>
+            </section>
+
+            <section class="kpi-grid" aria-label="Key numbers">
+                <article class="kpi-card kpi-green">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Collected</span>
+                        <span class="kpi-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 3 5 3 5 1.1 5 3-2.2 3-5 3-5-1.1-5-3"></path></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-value" th:text="${#numbers.formatDecimal(dashboard.collected, 1, 2)} + ' EGP'">0.00 EGP</div>
+                    <div class="kpi-foot"><span th:text="${dashboard.paidPayments}">0</span> paid payments</div>
+                </article>
+
+                <article class="kpi-card kpi-amber">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Refunded</span>
+                        <span class="kpi-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-value" th:text="${#numbers.formatDecimal(dashboard.refunded, 1, 2)} + ' EGP'">0.00 EGP</div>
+                    <div class="kpi-foot"><span th:text="${dashboard.refundedPayments}">0</span> cancelled bookings</div>
+                </article>
+
+                <article class="kpi-card">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Tickets sold</span>
+                        <span class="kpi-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"></path></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-value" data-count th:text="${dashboard.ticketsSold}">0</div>
+                    <div class="kpi-foot"><span th:text="${dashboard.ticketsAvailable}">0</span> seats left</div>
+                </article>
+
+                <article class="kpi-card kpi-violet">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Bookings</span>
+                        <span class="kpi-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-value" data-count th:text="${dashboard.totalBookings}">0</div>
+                    <div class="kpi-foot"><span th:text="${dashboard.bookingsLast7Days}">0</span> in the last 7 days</div>
+                </article>
+
+                <article class="kpi-card">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Events</span>
+                        <span class="kpi-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 11h18"></path></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-value" data-count th:text="${dashboard.totalEvents}">0</div>
+                    <div class="kpi-foot"><span th:text="${dashboard.upcomingEvents}">0</span> still upcoming</div>
+                </article>
+
+                <article class="kpi-card">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Students</span>
+                        <span class="kpi-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 20a6.5 6.5 0 0 0-2.2-4.9"></path></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-value" data-count th:text="${dashboard.studentAccounts}">0</div>
+                    <div class="kpi-foot">of <span th:text="${dashboard.totalAccounts}">0</span> accounts</div>
+                </article>
+            </section>
+
+            <div class="grid-2-even chart-row">
+                <section class="panel">
+                    <div class="panel-header"><div><h2>Revenue by event</h2><p>Top sellers, share of the best event</p></div></div>
+                    <div class="panel-body">
+                        <div class="empty-state" th:if="${#lists.isEmpty(dashboard.topEvents)}"><strong>No sales yet</strong></div>
+                        <div class="bar-chart" th:if="${!#lists.isEmpty(dashboard.topEvents)}"
+                            >
+                            <div class="bar-row" th:each="row, st : ${dashboard.topEvents}">
+                                <span class="bar-label" th:text="${row.title}">Event</span>
+                                <span class="bar-track"><span class="bar-fill" th:attr="data-rev=${row.revenue}" th:style="'--i:' + ${st.index}"></span></span>
+                                <span class="bar-val" th:text="${#numbers.formatDecimal(row.revenue, 1, 0)} + ' EGP'">0 EGP</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel-header"><div><h2>Booking status</h2><p>Confirmed against cancelled</p></div></div>
+                    <div class="panel-body donut-wrap"
+                         th:with="tot=${dashboard.totalBookings > 0 ? dashboard.totalBookings : 1}, cp=${dashboard.confirmedBookings * 100 / (dashboard.totalBookings > 0 ? dashboard.totalBookings : 1)}, xp=${dashboard.cancelledBookings * 100 / (dashboard.totalBookings > 0 ? dashboard.totalBookings : 1)}">
+                        <div class="donut" th:style="'--c:' + ${cp} + '; --x:' + ${xp}">
+                            <div class="donut-hole"><strong th:text="${dashboard.totalBookings}">0</strong><small>bookings</small></div>
+                        </div>
+                        <ul class="donut-legend">
+                            <li><i class="dot d1"></i>Confirmed <b th:text="${dashboard.confirmedBookings}">0</b></li>
+                            <li><i class="dot d2"></i>Cancelled <b th:text="${dashboard.cancelledBookings}">0</b></li>
+                            <li><i class="dot d3"></i>Other <b th:text="${dashboard.totalBookings - dashboard.confirmedBookings - dashboard.cancelledBookings}">0</b></li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+
+            <div class="grid-2">
+                <section class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Best selling events</h2>
+                            <p>Confirmed tickets and money per event</p>
+                        </div>
+                        <a class="panel-link" th:href="@{/admin/events}">Manage events &rarr;</a>
+                    </div>
+                    <div class="panel-body tight">
+                        <div class="empty-state" th:if="${#lists.isEmpty(dashboard.topEvents)}">
+                            <strong>No sales yet</strong>
+                            As soon as a student books, the ranking appears here.
+                        </div>
+                        <div class="table-wrap" th:if="${!#lists.isEmpty(dashboard.topEvents)}">
+                            <table class="data-table table-compact">
+                                <thead>
+                                <tr>
+                                    <th>Event</th>
+                                    <th style="width: 170px;">Tickets sold</th>
+                                    <th class="nowrap">Revenue</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="row : ${dashboard.topEvents}">
+                                    <td>
+                                        <a class="cell-strong" th:href="@{/admin/events/{id}/edit(id=${row.eventId})}" th:text="${row.title}">Event</a>
+                                        <span class="cell-sub" th:text="${row.category}">Category</span>
+                                    </td>
+                                    <td>
+                                        <div class="progress-cell">
+                                            <div class="progress" th:classappend="${row.percentSold() >= 100} ? ' full' : (${row.percentSold() >= 80} ? ' warn')">
+                                                <span th:style="'width:' + ${row.percentSold()} + '%'"></span>
+                                            </div>
+                                            <small th:text="${row.ticketsSold} + ' of ' + ${row.capacity} + ' (' + ${row.percentSold()} + '%)'">0 of 0</small>
+                                        </div>
+                                    </td>
+                                    <td class="cell-strong nowrap" th:text="${#numbers.formatDecimal(row.revenue, 1, 2)} + ' EGP'">0.00 EGP</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Recent bookings</h2>
+                            <p>Who booked, when and for which event</p>
+                        </div>
+                        <a class="panel-link" th:href="@{/admin/bookings}">All bookings &rarr;</a>
+                    </div>
+                    <div class="panel-body tight">
+                        <div class="empty-state" th:if="${#lists.isEmpty(dashboard.recentBookings)}">
+                            <strong>Nothing booked yet</strong>
+                            New reservations will show up here.
+                        </div>
+                        <ul class="activity-list" th:if="${!#lists.isEmpty(dashboard.recentBookings)}">
+                            <li class="activity-item" th:each="b : ${dashboard.recentBookings}"
+                                th:with="p=${dashboard.paymentsByBooking.get(b.id)}">
+                                <span class="avatar" th:text="${#strings.substring(b.studentName, 0, 1)}">S</span>
+                                <div class="activity-main">
+                                    <span class="cell-strong" th:text="${b.studentName}">Student</span>
+                                    <span class="cell-sub" th:text="${b.event.title}">Event</span>
+                                </div>
+                                <div class="activity-side">
+                                    <span class="cell-strong"
+                                          th:text="${(b.totalAmount == null or b.totalAmount.signum() == 0) ? 'Free' : #numbers.formatDecimal(b.totalAmount, 1, 2) + ' EGP'}">0.00 EGP</span>
+                                    <span class="cell-sub"
+                                          th:text="${#temporals.format(b.createdAt, 'MMM d, HH:mm')} + ' · ' + ${b.ticketQuantity} + ' ticket(s)'">Nov 29, 20:59</span>
+                                    <span class="cell-sub" th:text="${p != null ? p.cardLabel : 'No payment'}">Card</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+
+            <div class="grid-2-even">
+                <section class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Almost sold out</h2>
+                            <p>10 tickets or fewer left</p>
+                        </div>
+                    </div>
+                    <div class="panel-body tight">
+                        <div class="empty-state" th:if="${#lists.isEmpty(dashboard.lowStockEvents)}">
+                            <strong>All good</strong>
+                            No upcoming event is running low on seats.
+                        </div>
+                        <div class="table-wrap" th:if="${!#lists.isEmpty(dashboard.lowStockEvents)}">
+                            <table class="data-table table-compact">
+                                <tbody>
+                                <tr th:each="e : ${dashboard.lowStockEvents}">
+                                    <td>
+                                        <span class="cell-strong" th:text="${e.title}">Event</span>
+                                        <span class="cell-sub" th:text="${#temporals.format(e.eventDateTime, 'EEE, MMM d • h:mm a')}">Date</span>
+                                    </td>
+                                    <td style="width: 110px;">
+                                        <span class="badge badge-warning" th:text="${e.availableTickets} + ' left'">5 left</span>
+                                    </td>
+                                    <td style="width: 70px; text-align: right;">
+                                        <a class="btn btn-ghost" th:href="@{/admin/events/{id}/edit(id=${e.id})}">Edit</a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Coming up next</h2>
+                            <p>The next five events on the calendar</p>
+                        </div>
+                    </div>
+                    <div class="panel-body tight">
+                        <div class="empty-state" th:if="${#lists.isEmpty(dashboard.nextEvents)}">
+                            <strong>No upcoming events</strong>
+                            Create one from the Events page.
+                        </div>
+                        <div class="table-wrap" th:if="${!#lists.isEmpty(dashboard.nextEvents)}">
+                            <table class="data-table table-compact">
+                                <tbody>
+                                <tr th:each="e : ${dashboard.nextEvents}">
+                                    <td>
+                                        <span class="cell-strong" th:text="${e.title}">Event</span>
+                                        <span class="cell-sub" th:text="${e.venue}">Venue</span>
+                                    </td>
+                                    <td class="nowrap" th:text="${#temporals.format(e.eventDateTime, 'MMM d, HH:mm')}">Date</td>
+                                    <td style="text-align: right;">
+                                        <span class="badge badge-info"
+                                              th:text="${(e.ticketPrice == null or e.ticketPrice.signum() == 0) ? 'Free' : #numbers.formatDecimal(e.ticketPrice, 1, 2) + ' EGP'}">10.00 EGP</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+<script>
+    (function () {
+        var f = document.querySelectorAll(".bar-fill[data-rev]"), mx = 0;
+        f.forEach(function (e) { mx = Math.max(mx, parseFloat(e.getAttribute("data-rev")) || 0); });
+        f.forEach(function (e) { e.style.setProperty("--w", (mx ? Math.round((parseFloat(e.getAttribute("data-rev")) || 0) / mx * 100) : 0) + "%"); });
+    })();
+</script>
+</body>
+</html>

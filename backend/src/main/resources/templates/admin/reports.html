@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('reports')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <main class="admin-content">
+            <section class="panel"><div class="panel-body tight"><div class="table-wrap">
+                <table class="data-table table-compact">
+                    <thead><tr><th>Event</th><th>Status</th><th>Tickets</th><th>Revenue</th><th>Refunded</th></tr></thead>
+                    <tbody><tr th:each="r : ${revenueByEvent}"><td th:text="${r['title']}">-</td><td th:text="${r['status']}">-</td><td th:text="${r['tickets']}">-</td><td th:text="${r['revenue']}">-</td><td th:text="${r['refunded']}">-</td></tr></tbody>
+                </table>
+            </div></div></section>
+            <section class="panel"><div class="panel-body tight"><div class="table-wrap">
+                <table class="data-table table-compact">
+                    <thead><tr><th>Category</th><th>Tickets</th><th>Revenue</th></tr></thead>
+                    <tbody><tr th:each="r : ${revenueByCategory}"><td th:text="${r['category']}">-</td><td th:text="${r['tickets']}">-</td><td th:text="${r['revenue']}">-</td></tr></tbody>
+                </table>
+            </div></div></section>
+            <section class="panel"><div class="panel-body tight"><div class="table-wrap">
+                <table class="data-table table-compact">
+                    <thead><tr><th>Month</th><th>Payments</th><th>Revenue</th></tr></thead>
+                    <tbody><tr th:each="r : ${revenueByMonth}"><td th:text="${r['month']}">-</td><td th:text="${r['payments']}">-</td><td th:text="${r['revenue']}">-</td></tr></tbody>
+                </table>
+            </div></div></section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

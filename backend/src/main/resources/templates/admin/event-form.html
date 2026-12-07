@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Event editor')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('events')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <main class="admin-content">
+            <div class="alert alert-danger" th:if="${errorMessage != null}" th:text="${errorMessage}">
+                Please correct the highlighted fields below.
+            </div>
+
+            <form th:action="${editMode} ? @{/admin/events/{id}(id=${eventId})} : @{/admin/events}"
+                  th:object="${eventForm}"
+                  method="post"
+                  novalidate>
+
+                <div class="form-layout">
+                    <section class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Event details</h2>
+                                <p>What students will read on the event page</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="form-group">
+                                <label class="form-label" for="title">Title</label>
+                                <input id="title"
+                                       class="form-control"
+                                       th:classappend="${fieldErrors != null and fieldErrors.containsKey('title')} ? ' is-invalid'"
+                                       type="text"
+                                       th:field="*{title}"
+                                       placeholder="e.g. CampusTech Hackathon 2026"
+                                       required>
+                                <div class="field-error"
+                                     th:if="${fieldErrors != null and fieldErrors.containsKey('title')}"
+                                     th:text="${fieldErrors.get('title')}">Title error</div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="category">Category</label>
+                                    <input id="category"
+                                           class="form-control"
+                                           th:classappend="${fieldErrors != null and fieldErrors.containsKey('category')} ? ' is-invalid'"
+                                           type="text"
+                                           th:field="*{category}"
+                                           list="categoryOptions"
+                                           placeholder="Tech &amp; Workshops"
+                                           required>
+                                    <datalist id="categoryOptions">
+                                        <option th:each="cat : ${categories}" th:value="${cat}"></option>
+                                    </datalist>
+                                    <div class="field-error"
+                                         th:if="${fieldErrors != null and fieldErrors.containsKey('category')}"
+                                         th:text="${fieldErrors.get('category')}">Category error</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="endTime">End time (optional)</label>
+                                    <input id="endTime" class="form-control" type="text" th:field="*{endTime}" placeholder="HH:MM">
+                                    <div class="field-error"
+                                         th:if="${fieldErrors != null and fieldErrors.containsKey('endTime')}"
+                                         th:text="${fieldErrors.get('endTime')}">End time error</div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="venue">Venue</label>
+                                <input id="venue" list="venueList"
+                                       class="form-control"
+                                       th:classappend="${fieldErrors != null and fieldErrors.containsKey('venue')} ? ' is-invalid'"
+                                       type="text"
+                                       th:field="*{venue}"
+                                       placeholder="e.g. Innovation Hall - Building C"
+                                       required>
+                                <datalist id="venueList"><option th:each="v : ${venues}" th:value="${v}"></option></datalist>
+                                <div class="field-error"
+                                     th:if="${fieldErrors != null and fieldErrors.containsKey('venue')}"
+                                     th:text="${fieldErrors.get('venue')}">Venue error</div>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" for="description">Description</label>
+                                <textarea id="description"
+                                          class="form-control"
+                                          th:classappend="${fieldErrors != null and fieldErrors.containsKey('description')} ? ' is-invalid'"
+                                          th:field="*{description}"
+                                          placeholder="What happens at the event, what to bring, who it is for..."></textarea>
+                                <div class="form-hint">Between 10 and 2000 characters.</div>
+                                <div class="field-error"
+                                     th:if="${fieldErrors != null and fieldErrors.containsKey('description')}"
+                                     th:text="${fieldErrors.get('description')}">Description error</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="stack">
+                        <section class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Schedule &amp; tickets</h2>
+                                    <p>When it happens and what a seat costs</p>
+                                </div>
+                            </div>
+                            <div class="panel-body">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="eventDate">Date</label>
+                                        <input id="eventDate"
+                                               class="form-control"
+                                               th:classappend="${fieldErrors != null and fieldErrors.containsKey('eventDate')} ? ' is-invalid'"
+                                               type="date"
+                                               th:field="*{eventDate}"
+                                               required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="eventTime">Start time</label>
+                                        <input id="eventTime"
+                                               class="form-control"
+                                               type="time"
+                                               th:field="*{eventTime}"
+                                               required>
+                                    </div>
+                                </div>
+                                <div class="field-error"
+                                     style="margin: -0.4rem 0 0.9rem;"
+                                     th:if="${fieldErrors != null and fieldErrors.containsKey('eventDate')}"
+                                     th:text="${fieldErrors.get('eventDate')}">Date error</div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="ticketPrice">Price per ticket</label>
+                                        <input id="ticketPrice"
+                                               class="form-control"
+                                               th:classappend="${fieldErrors != null and fieldErrors.containsKey('ticketPrice')} ? ' is-invalid'"
+                                               type="text"
+                                               inputmode="decimal"
+                                               th:field="*{ticketPrice}"
+                                               placeholder="0.00">
+                                        <div class="form-hint">Use 0 for a free event.</div>
+                                        <div class="field-error"
+                                             th:if="${fieldErrors != null and fieldErrors.containsKey('ticketPrice')}"
+                                             th:text="${fieldErrors.get('ticketPrice')}">Price error</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="totalTickets">Seats on sale</label>
+                                        <input id="totalTickets"
+                                               class="form-control"
+                                               th:classappend="${fieldErrors != null and fieldErrors.containsKey('totalTickets')} ? ' is-invalid'"
+                                               type="number"
+                                               min="1"
+                                               th:field="*{totalTickets}"
+                                               required>
+                                        <div class="field-error"
+                                             th:if="${fieldErrors != null and fieldErrors.containsKey('totalTickets')}"
+                                             th:text="${fieldErrors.get('totalTickets')}">Seats error</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="eventStatus">Status</label>
+                                    <select id="eventStatus" class="form-control" name="eventStatus">
+                                        <option value="published" th:selected="${eventForm.eventStatus == 'published'}">Published</option>
+                                        <option value="draft" th:selected="${eventForm.eventStatus == 'draft'}">Draft</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-note" style="margin-top: 0.9rem;" th:if="${editMode}">
+                                    <strong th:text="${ticketsSold}">0</strong> ticket(s) are already sold for this event.
+                                    The seats on sale cannot go below that number, and the seats still available are
+                                    recalculated automatically.
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="panel">
+                            <div class="panel-body">
+                                <div class="form-actions" style="justify-content: stretch; flex-direction: column; align-items: stretch;">
+                                    <button type="submit" class="btn btn-primary btn-block"
+                                            th:text="${editMode} ? 'Save changes' : 'Publish event'">Save</button>
+                                    <a class="btn btn-secondary btn-block" th:href="@{/admin/events}">Cancel</a>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

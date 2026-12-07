@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('dashboard')}"></header>
+
+<main class="container" style="padding-top: 1.5rem;">
+    <div class="alert alert-success" th:if="${param.cancelled != null}">Your booking was cancelled and the seats went back on sale.</div>
+
+    <section class="dash-hero">
+        <div>
+            <span class="hero-eyebrow">Student dashboard</span>
+            <h1 th:text="'Welcome back, ' + ${firstName} + '.'">Welcome back.</h1>
+            <p>
+                Find your next campus event, book your seat and keep every pass in one place.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="#catalogue">Browse events</a>
+                <a class="btn btn-outline-light" th:href="@{/bookings}">All my bookings</a>
+            </div>
+        </div>
+        <div class="hero-mini-stats">
+            <div class="hero-mini">
+                <span>Upcoming</span>
+                <strong th:text="${#lists.size(upcomingBookings)}">0</strong>
+            </div>
+            <div class="hero-mini">
+                <span>Tickets</span>
+                <strong th:text="${ticketsBooked}">0</strong>
+            </div>
+            <div class="hero-mini">
+                <span>Spent</span>
+                <strong th:text="${#numbers.formatDecimal(totalSpent, 1, 0)} + ' EGP'">0 EGP</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="dash-section" style="margin-top: 1.75rem;">
+        <div class="dash-section-head">
+            <div>
+                <h2>Your next events</h2>
+                <p>Confirmed bookings that have not happened yet.</p>
+            </div>
+            <a class="panel-link" th:href="@{/bookings}" th:if="${!#lists.isEmpty(upcomingBookings)}">Manage all &rarr;</a>
+        </div>
+
+        <div class="panel" th:if="${#lists.isEmpty(upcomingBookings)}">
+            <div class="empty-state">
+                <strong>No upcoming events booked</strong>
+                Pick something from the catalogue below and your pass will appear here.
+            </div>
+        </div>
+
+        <div class="tile-row" th:if="${!#lists.isEmpty(upcomingBookings)}">
+            <article class="tile" th:each="b, iter : ${upcomingBookings}" th:if="${iter.index < 3}" th:with="p=${payments.get(b.id)}">
+                <div class="tile-date">
+                    <strong th:text="${#temporals.format(b.event.eventDateTime, 'd')}">12</strong>
+                    <span th:text="${#temporals.format(b.event.eventDateTime, 'MMM')}">Dec</span>
+                </div>
+                <div>
+                    <h3 th:text="${b.event.title}">Event title</h3>
+                    <p th:text="${b.event.venue}">Venue</p>
+                    <div class="tile-meta">
+                        <span th:text="${#temporals.format(b.event.eventDateTime, 'h:mm a')}">6:00 PM</span>
+                        <span th:text="${b.ticketQuantity} + ' ticket(s)'">2 tickets</span>
+                        <span th:text="${(p != null and p.paid) ? 'Paid' : 'Reserved'}">Paid</span>
+                    </div>
+                    <div style="margin-top: 0.6rem;">
+                        <a class="btn btn-secondary btn-sm"
+                           th:href="@{/bookings/confirmation/{ref}(ref=${b.bookingReference})}">View pass</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="dash-section" id="catalogue" style="margin-top: 2rem;">
+        <div class="dash-section-head">
+            <div>
+                <h2>Browse the catalogue</h2>
+                <p>Search, filter by category or price, and book in a couple of clicks.</p>
+            </div>
+        </div>
+
+        <form class="filter-card" th:action="@{/dashboard}" method="get" style="margin-bottom: 1.1rem;">
+            <div class="filter-form">
+                <div>
+                    <label class="form-label" for="searchQuery">Search</label>
+                    <input id="searchQuery"
+                           class="form-control"
+                           type="search"
+                           name="q"
+                           th:value="${query}"
+                           placeholder="Hackathon, concert, arena...">
+                </div>
+                <div>
+                    <label class="form-label" for="categorySelect">Category</label>
+                    <select id="categorySelect" class="form-control" name="category">
+                        <option value="">All categories</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat}"
+                                th:text="${cat}"
+                                th:selected="${cat == selectedCategory}">Category</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="priceSelect">Price</label>
+                    <select id="priceSelect" class="form-control" name="price">
+                        <option value="all" th:selected="${selectedPrice == 'all'}">Any price</option>
+                        <option value="free" th:selected="${selectedPrice == 'free'}">Free only</option>
+                        <option value="paid" th:selected="${selectedPrice == 'paid'}">Paid only</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="sortSelect">Sort by</label>
+                    <select id="sortSelect" class="form-control" name="sort">
+                        <option value="date" th:selected="${selectedSort == 'date'}">Soonest first</option>
+                        <option value="price" th:selected="${selectedSort == 'price'}">Lowest price</option>
+                        <option value="seats" th:selected="${selectedSort == 'seats'}">Most seats left</option>
+                        <option value="newest" th:selected="${selectedSort == 'newest'}">Newest added</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.6rem; margin-top: 0.9rem; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-primary">Show events</button>
+                <a class="btn btn-secondary" th:href="@{/dashboard}">Clear</a>
+            </div>
+        </form>
+
+        <div class="alert alert-warning" th:if="${#lists.isEmpty(events)}">
+            No event matches that search. Try a different word or clear the filters.
+        </div>
+
+        <div class="events-grid" th:if="${!#lists.isEmpty(events)}">
+            <th:block th:each="event : ${events}">
+                <article th:replace="~{fragments/layout :: eventCard(${event})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="dash-section" style="margin-top: 2rem;">
+        <div class="dash-section-head">
+            <div>
+                <h2>My bookings</h2>
+                <p th:text="${#lists.size(bookings)} + ' booking(s) in total, ' + ${cancelledBookings} + ' cancelled.'">
+                    Bookings
+                </p>
+            </div>
+            <a class="panel-link" th:href="@{/bookings}">Full history &rarr;</a>
+        </div>
+
+        <div class="panel">
+            <div class="empty-state" th:if="${#lists.isEmpty(bookings)}">
+                <strong>Nothing booked yet</strong>
+                Your first booking will show up here with its reference and payment.
+            </div>
+
+            <div class="table-wrap" th:if="${!#lists.isEmpty(bookings)}">
+                <table class="data-table table-compact">
+                    <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Event</th>
+                        <th>When</th>
+                        <th>Tickets</th>
+                        <th>Paid</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b, iter : ${bookings}" th:if="${iter.index < 5}" th:with="p=${payments.get(b.id)}">
+                        <td><span class="mono cell-strong" th:text="${b.bookingReference}">CH-000000</span></td>
+                        <td th:text="${b.event.title}">Event</td>
+                        <td th:text="${#temporals.format(b.event.eventDateTime, 'MMM d, h:mm a')}">Date</td>
+                        <td th:text="${b.ticketQuantity}">1</td>
+                        <td>
+                            <span th:text="${(b.totalAmount == null or b.totalAmount.signum() == 0) ? 'Free' : #numbers.formatDecimal(b.totalAmount, 1, 2) + ' EGP'}">0.00 EGP</span>
+                            <span class="cell-sub" th:if="${p != null}" th:text="${p.cardLabel}">Card</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-success" th:if="${b.confirmed}">CONFIRMED</span>
+                            <span class="badge badge-warning" th:if="${b.pending}">AWAITING CASH</span>
+                            <span class="badge badge-danger" th:if="${b.expired}">EXPIRED</span>
+                            <span class="badge badge-danger" th:if="${b.cancelled}">CANCELLED</span>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-secondary btn-sm"
+                                   th:href="@{/bookings/confirmation/{ref}(ref=${b.bookingReference})}">Pass</a>
+                                <form class="inline-form"
+                                      th:if="${b.confirmed or b.pending}"
+                                      th:action="@{/bookings/{ref}/cancel(ref=${b.bookingReference})}"
+                                      method="post"
+                                      data-confirm="Cancel this booking and release your tickets?">
+                                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

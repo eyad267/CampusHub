@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('All bookings')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('bookings')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <main class="admin-content">
+            <div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}">Saved</div>
+            <div class="alert alert-danger" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+
+            <section class="panel">
+                <form class="toolbar" th:action="@{/admin/bookings}" method="get">
+                    <div class="field grow">
+                        <label for="bookingSearch">Search</label>
+                        <input id="bookingSearch"
+                               class="form-control"
+                               type="search"
+                               name="q"
+                               th:value="${query}"
+                               placeholder="Student, email, reference or event">
+                    </div>
+                    <div class="field">
+                        <label for="statusFilter">Status</label>
+                        <select id="statusFilter" class="form-control" name="status">
+                            <option value="ALL" th:selected="${selectedStatus == 'ALL'}">All bookings</option>
+                            <option value="CONFIRMED" th:selected="${selectedStatus == 'CONFIRMED'}">Confirmed</option>
+                            <option value="PENDING" th:selected="${selectedStatus == 'PENDING'}">Awaiting cash</option>
+                            <option value="CANCELLED" th:selected="${selectedStatus == 'CANCELLED'}">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="eventFilter">Event</label>
+                        <select id="eventFilter" class="form-control" name="eventId">
+                            <option value="">Every event</option>
+                            <option th:each="e : ${events}"
+                                    th:value="${e.id}"
+                                    th:text="${e.title}"
+                                    th:selected="${selectedEventId != null and selectedEventId == e.id}">Event</option>
+                        </select>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/admin/bookings}">Reset</a>
+                    </div>
+                </form>
+
+                <div class="panel-body tight">
+                    <div class="empty-state" th:if="${#lists.isEmpty(bookings)}">
+                        <strong>No bookings match</strong>
+                        Try clearing the filters, or check back after the next sale.
+                    </div>
+
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(bookings)}">
+                        <table class="data-table table-compact">
+                            <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Student</th>
+                                <th>Event</th>
+                                <th>Booked</th>
+                                <th>Tickets</th>
+                                <th>Amount</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="b : ${bookings}" th:with="p=${payments.get(b.id)}">
+                                <td><span class="mono cell-strong" th:text="${b.bookingReference}">CH-000000</span></td>
+                                <td>
+                                    <span class="cell-strong" th:text="${b.studentName}">Student</span>
+                                    <span class="cell-sub ellipsis" th:text="${b.studentEmail}" th:title="${b.studentEmail}">email</span>
+                                    <span class="cell-sub" th:text="${b.studentIdNumber}">ID</span>
+                                </td>
+                                <td>
+                                    <span th:text="${b.event.title}">Event</span>
+                                    <span class="cell-sub"
+                                          th:text="${#temporals.format(b.event.eventDateTime, 'EEE, MMM d • h:mm a')}">Date</span>
+                                </td>
+                                <td class="nowrap" th:text="${#temporals.format(b.createdAt, 'MMM d, HH:mm')}">Date</td>
+                                <td th:text="${b.ticketQuantity}">1</td>
+                                <td class="nowrap">
+                                    <span class="cell-strong"
+                                          th:text="${(b.totalAmount == null or b.totalAmount.signum() == 0) ? 'Free' : #numbers.formatDecimal(b.totalAmount, 1, 2) + ' EGP'}">0.00 EGP</span>
+                                </td>
+                                <td>
+                                    <span th:if="${p != null}"
+                                          th:text="${p.cardLabel}"
+                                          th:title="${p.transactionReference}">Visa •••• 4242</span>
+                                    <span class="cell-sub" th:if="${p == null}">No payment row</span>
+                                    <span class="badge badge-success" th:if="${p != null and p.paid}">PAID</span>
+                                    <span class="badge badge-danger" th:if="${p != null and p.refunded}">REFUNDED</span>
+                                    <span class="badge badge-warning" th:if="${p != null and p.pendingPayment}">CASH DUE</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-success" th:if="${b.confirmed}">CONFIRMED</span>
+                                    <span class="badge badge-warning" th:if="${b.pending}">PENDING</span>
+                                    <span class="badge badge-danger" th:if="${b.expired}">EXPIRED</span>
+                                    <span class="badge badge-danger" th:if="${b.cancelled}">CANCELLED</span>
+                                    <span class="cell-sub"
+                                          th:if="${b.cancelled and b.cancelledAt != null}"
+                                          th:text="'on ' + ${#temporals.format(b.cancelledAt, 'MMM d, HH:mm')}">Cancelled on</span>
+                                </td>
+                                <td>
+                                    <form th:if="${b.pending and p != null and p.pendingPayment}"
+                                          th:action="@{/admin/bookings/{ref}/confirm-cash(ref=${b.bookingReference})}"
+                                          method="post"
+                                          data-confirm="Confirm that the cash was received? Tickets will be issued.">
+                                        <button type="submit" class="btn btn-primary btn-sm">Confirm cash received</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

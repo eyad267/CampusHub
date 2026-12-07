@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accounts')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('users')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <main class="admin-content">
+            <div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+            <div class="alert alert-danger" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+
+            <section class="panel" style="margin-bottom:1.2rem;">
+                <div class="panel-header"><h2 style="margin:0;font-size:1.05rem;">Create account</h2></div>
+                <div class="panel-body">
+                    <form th:action="@{/admin/users}" method="post" id="createUserForm">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.9rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="cuName">Full name</label>
+                                <input id="cuName" class="form-control" type="text" name="fullName" required
+                                       th:value="${createForm != null ? createForm.get('fullName') : ''}">
+                                <div class="field-error" th:if="${createErrors != null and createErrors.containsKey('fullName')}" th:text="${createErrors.get('fullName')}"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cuEmail">Email</label>
+                                <input id="cuEmail" class="form-control" type="email" name="email" required
+                                       th:value="${createForm != null ? createForm.get('email') : ''}">
+                                <div class="field-error" th:if="${createErrors != null and createErrors.containsKey('email')}" th:text="${createErrors.get('email')}"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cuRole">Role</label>
+                                <select id="cuRole" class="form-control" name="role">
+                                    <option value="student" th:selected="${createForm == null or createForm.get('role') != 'admin'}">Student</option>
+                                    <option value="admin" th:selected="${createForm != null and createForm.get('role') == 'admin'}">Administrator</option>
+                                </select>
+                                <div class="field-error" th:if="${createErrors != null and createErrors.containsKey('role')}" th:text="${createErrors.get('role')}"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cuSid">Student ID <span class="small-muted">(students only)</span></label>
+                                <input id="cuSid" class="form-control" type="text" name="studentIdNumber" placeholder="e.g. STU-2026-104"
+                                       th:value="${createForm != null ? createForm.get('studentIdNumber') : ''}">
+                                <div class="field-error" th:if="${createErrors != null and createErrors.containsKey('studentIdNumber')}" th:text="${createErrors.get('studentIdNumber')}"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cuPhone">Phone <span class="small-muted">(optional)</span></label>
+                                <input id="cuPhone" class="form-control" type="text" name="phone"
+                                       th:value="${createForm != null ? createForm.get('phone') : ''}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cuPw">Password</label>
+                                <input id="cuPw" class="form-control" type="password" name="password" placeholder="At least 8 characters" required>
+                                <div class="field-error" th:if="${createErrors != null and createErrors.containsKey('password')}" th:text="${createErrors.get('password')}"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="cuPw2">Confirm password</label>
+                                <input id="cuPw2" class="form-control" type="password" name="confirmPassword" required>
+                                <div class="field-error" th:if="${createErrors != null and createErrors.containsKey('confirmPassword')}" th:text="${createErrors.get('confirmPassword')}"></div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm" style="margin-top:0.6rem;">Create account</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="panel">
+                <form class="toolbar" th:action="@{/admin/users}" method="get">
+                    <div class="field grow">
+                        <label for="userSearch">Search accounts</label>
+                        <input id="userSearch"
+                               class="form-control"
+                               type="search"
+                               name="q"
+                               th:value="${query}"
+                               placeholder="Name, email or student ID">
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/admin/users}" th:if="${!#strings.isEmpty(query)}">Reset</a>
+                    </div>
+                </form>
+
+                <div class="panel-body tight">
+                    <div class="empty-state" th:if="${#lists.isEmpty(accounts)}">
+                        <strong>No accounts match</strong>
+                        Nobody registered with that name, email or ID.
+                    </div>
+
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(accounts)}">
+                        <table class="data-table table-compact">
+                            <thead>
+                            <tr>
+                                <th>Account</th>
+                                <th>Student ID</th>
+                                <th>Role</th>
+                                <th>Registered</th>
+                                <th>Bookings</th>
+                                <th>Tickets</th>
+                                <th>Spent</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="a : ${accounts}">
+                                <td>
+                                    <div class="cell-person">
+                                        <span class="avatar" th:text="${#strings.substring(a.fullName, 0, 1)}">S</span>
+                                        <div>
+                                            <span class="cell-strong" th:text="${a.fullName}">Sara Ahmed</span>
+                                            <span class="cell-sub" th:text="${a.email}">sara@campushub.edu</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="mono" th:text="${a.studentIdNumber}">STU-2024-0017</span></td>
+                                <td>
+                                    <span class="badge badge-violet" th:if="${a.admin}">ADMIN</span>
+                                    <span class="badge badge-info" th:if="${!a.admin}">STUDENT</span>
+                                </td>
+                                <td th:text="${a.createdAt != null ? #temporals.format(a.createdAt, 'MMM d, yyyy') : '-'}">Date</td>
+                                <td th:text="${a.totalBookings}">0</td>
+                                <td th:text="${a.ticketsBooked}">0</td>
+                                <td class="cell-strong" th:text="${#numbers.formatDecimal(a.totalSpent, 1, 2)} + ' EGP'">0.00 EGP</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

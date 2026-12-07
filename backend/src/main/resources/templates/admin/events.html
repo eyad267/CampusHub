@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage events')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('events')}"></aside>
+
+    <div class="admin-main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <main class="admin-content">
+            <div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}">Saved</div>
+            <div class="alert alert-danger" th:if="${errorMessage != null}" th:text="${errorMessage}">Error</div>
+
+            <section class="panel">
+                <form class="toolbar" th:action="@{/admin/events}" method="get">
+                    <div class="field grow">
+                        <label for="eventSearch">Search events</label>
+                        <input id="eventSearch"
+                               class="form-control"
+                               type="search"
+                               name="q"
+                               th:value="${query}"
+                               placeholder="Title, venue or organizer">
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/admin/events}" th:if="${!#strings.isEmpty(query)}">Reset</a>
+                    </div>
+                </form>
+
+                <div class="panel-body tight">
+                    <div class="empty-state" th:if="${#lists.isEmpty(events)}">
+                        <strong>No events found</strong>
+                        Create the first event with the "New event" button.
+                    </div>
+
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(events)}">
+                        <table class="data-table table-compact">
+                            <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>When</th>
+                                <th>Price</th>
+                                <th style="width: 160px;">Seats sold</th>
+                                <th>Revenue</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="e : ${events}" th:with="stat=${stats.get(e.id)}">
+                                <td>
+                                    <span class="cell-strong" th:text="${e.title}">Event</span>
+                                    <span class="cell-sub">
+                                        <span th:text="${e.category}">Category</span> ·
+                                        <span th:text="${e.venue}">Venue</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span th:text="${#temporals.format(e.eventDateTime, 'MMM d, yyyy')}">Date</span>
+                                    <span class="cell-sub" th:text="${#temporals.format(e.eventDateTime, 'h:mm a')}">Time</span>
+                                </td>
+                                <td th:text="${(e.ticketPrice == null or e.ticketPrice.signum() == 0) ? 'Free' : #numbers.formatDecimal(e.ticketPrice, 1, 2) + ' EGP'}">10.00 EGP</td>
+                                <td>
+                                    <div class="progress-cell">
+                                        <div class="progress"
+                                             th:classappend="${e.availableTickets == 0} ? ' full' : (${e.availableTickets <= 10} ? ' warn')">
+                                            <span th:style="'width:' + ${(e.totalTickets - e.availableTickets) * 100 / (e.totalTickets == 0 ? 1 : e.totalTickets)} + '%'"></span>
+                                        </div>
+                                        <small th:text="${e.totalTickets - e.availableTickets} + ' of ' + ${e.totalTickets} + ' (' + ${e.availableTickets} + ' left)'">0 of 0</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="cell-strong" th:text="${#numbers.formatDecimal(stat != null ? stat.revenue : 0, 1, 2)} + ' EGP'">0.00 EGP</span>
+                                    <span class="cell-sub" th:text="${stat != null ? stat.bookings : 0} + ' booking(s)'">0 bookings</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-neutral" th:if="${!e.upcoming}">Finished</span>
+                                    <span class="badge badge-danger" th:if="${e.upcoming and e.soldOut}">Sold out</span>
+                                    <span class="badge badge-success" th:if="${e.upcoming and !e.soldOut}">On sale</span>
+                                </td>
+                                <td>
+                                    <div class="table-actions">
+                                        <a class="btn btn-secondary btn-sm"
+                                           th:href="@{/events/{id}(id=${e.id})}"
+                                           target="_blank"
+                                           rel="noopener">View</a>
+                                        <a class="btn btn-secondary btn-sm"
+                                           th:href="@{/admin/events/{id}/edit(id=${e.id})}">Edit</a>
+                                        <form class="inline-form"
+                                              th:action="@{/admin/events/{id}/delete(id=${e.id})}"
+                                              method="post"
+                                              data-confirm="Delete this event? This cannot be undone.">
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

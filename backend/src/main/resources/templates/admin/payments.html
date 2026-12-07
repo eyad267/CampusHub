@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payments')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('payments')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <main class="admin-content">
+            <section class="panel"><div class="panel-body tight"><div class="table-wrap">
+                <table class="data-table table-compact">
+                    <thead><tr><th>Transaction</th><th>Booking</th><th>Student</th><th>Event</th><th>Method</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${payments}">
+                        <td th:text="${p.transactionReference}">TXN</td>
+                        <td th:text="${p.booking.bookingReference}">CH</td>
+                        <td th:text="${p.booking.studentName}">Student</td>
+                        <td th:text="${p.booking.event.title}">Event</td>
+                        <td>
+                            <span th:text="${p.cardLabel}">Visa</span>
+                            <span class="badge badge-warning" th:if="${p.method != null and p.method.name() == 'CASH'}">CASH</span>
+                        </td>
+                        <td th:text="${#numbers.formatDecimal(p.amount, 1, 2)} + ' EGP'">0.00 EGP</td>
+                        <td th:text="${p.paymentStatus}">successful</td>
+                        <td th:text="${p.paymentDate != null ? #temporals.format(p.paymentDate, 'MMM d, yyyy HH:mm') : ''}">date</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div></div></section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

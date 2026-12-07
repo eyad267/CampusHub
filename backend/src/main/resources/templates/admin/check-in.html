@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ticket check-in')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('checkin')}"></aside>
+    <div class="admin-main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <main class="admin-content">
+            <section class="panel"><div class="panel-body">
+                <div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+                <div class="alert alert-danger" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+                <div id="scanBox" style="display:none;margin-bottom:1.2rem;">
+                    <button type="button" id="scanStart" class="btn btn-primary btn-sm">Scan with camera</button>
+                    <button type="button" id="scanStop" class="btn btn-sm" style="display:none;">Stop camera</button>
+                    <div id="qrReader" style="max-width:340px;margin-top:0.8rem;"></div>
+                    <p id="scanMsg" class="muted" style="margin:0.6rem 0 0;"></p>
+                </div>
+                <form id="checkInForm" th:action="@{/admin/check-in}" method="post">
+                    <label class="form-label" for="ticketCode">Ticket code</label>
+                    <input id="ticketCode" class="form-control" type="text" name="ticketCode" placeholder="TKT-XXXXXXXXXX" required>
+                    <button type="submit" class="btn btn-primary btn-sm" style="margin-top:0.8rem;">Check in</button>
+                </form>
+            </div></section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/html5-qrcode.min.js}"></script>
+<script>
+(function () {
+    var form = document.getElementById("checkInForm");
+    var input = document.getElementById("ticketCode");
+    function cleanCode(v) {
+        v = (v || "").trim().replace(/[?#].*$/, "").replace(/\/+$/, "");
+        return v.substring(v.lastIndexOf("/") + 1).trim();
+    }
+    form.addEventListener("submit", function () { input.value = cleanCode(input.value); });
+    input.addEventListener("paste", function () { setTimeout(function () { input.value = cleanCode(input.value); }, 0); });
+
+    var box = document.getElementById("scanBox");
+    var msg = document.getElementById("scanMsg");
+    if (!window.Html5Qrcode || !window.isSecureContext || !navigator.mediaDevices) { return; }
+    box.style.display = "block";
+    var scanner = null, running = false, done = false;
+    var startBtn = document.getElementById("scanStart"), stopBtn = document.getElementById("scanStop");
+    function stop() {
+        if (!scanner || !running) { return Promise.resolve(); }
+        running = false;
+        return scanner.stop().catch(function () {}).then(function () {
+            startBtn.style.display = ""; stopBtn.style.display = "none";
+        });
+    }
+    startBtn.addEventListener("click", function () {
+        done = false; msg.textContent = "Starting camera...";
+        scanner = scanner || new Html5Qrcode("qrReader");
+        scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 240, height: 240 } },
+            function (text) {
+                if (done) { return; }
+                var code = cleanCode(text);
+                if (!code) { return; }
+                done = true; input.value = code; msg.textContent = "Scanned " + code + ", checking in...";
+                stop().then(function () { form.submit(); });
+            }, function () {})
+            .then(function () { running = true; startBtn.style.display = "none"; stopBtn.style.display = ""; msg.textContent = "Point the camera at the ticket QR code."; })
+            .catch(function () { msg.textContent = "Camera not available or permission denied. Type the ticket code below instead."; });
+    });
+    stopBtn.addEventListener("click", function () { stop(); msg.textContent = ""; });
+})();
+</script>
+</body>
+</html>

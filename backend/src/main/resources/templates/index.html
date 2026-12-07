@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('home')}"></header>
+
+<main>
+    <section class="hero hero-3d">
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <span class="hero-eyebrow"><i class="live-dot"></i> CampusHub &middot; live events</span>
+                <h1><span class="glitch" data-text="Your campus.">Your campus.</span> <span class="fire-text">Every moment.</span></h1>
+                <p>
+                    Workshops, concerts, matches and career fairs. Find the one that hits,
+                    grab your ticket in seconds, and walk in with a QR code.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary btn-glow" th:href="@{/events}">Browse All Events</a>
+                    <a class="btn btn-outline-light"
+                       th:if="${currentUser != null and !isAdmin}"
+                       th:href="@{/dashboard}">My Dashboard</a>
+                    <a class="btn btn-outline-light"
+                       th:if="${isAdmin}"
+                       th:href="@{/admin/dashboard}">Admin Dashboard</a>
+                    <a class="btn btn-outline-light"
+                       th:if="${currentUser == null}"
+                       th:href="@{/login}">Log In</a>
+                </div>
+
+                <aside class="hero-stats" aria-label="CampusHub summary">
+                    <div class="stat-item">
+                        <span class="stat-label">Campus Events</span>
+                        <span class="stat-value" data-count th:text="${totalEvents}">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Available Tickets</span>
+                        <span class="stat-value" data-count th:text="${totalAvailableTickets}">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Categories</span>
+                        <span class="stat-value" data-count th:text="${#lists.size(categories)}">0</span>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="hero-scene" aria-hidden="true">
+                <div class="scene-glow"></div>
+                <div class="scene-stage">
+                    <div class="orbit orbit-1"><span></span></div>
+                    <div class="orbit orbit-2"><span></span></div>
+                    <div class="orbit orbit-3"><span></span></div>
+                    <div class="cube">
+                        <div class="face f-front">LIVE</div>
+                        <div class="face f-back">VIBE</div>
+                        <div class="face f-right">TIX</div>
+                        <div class="face f-left">GO</div>
+                        <div class="face f-top"></div>
+                        <div class="face f-bottom"></div>
+                    </div>
+                    <div class="float-ticket ft-1"><b>ADMIT</b><i></i><small>01</small></div>
+                    <div class="float-ticket ft-2"><b>VIP</b><i></i><small>07</small></div>
+                    <div class="float-ticket ft-3"><b>ADMIT</b><i></i><small>13</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="marquee" aria-hidden="true">
+            <div class="marquee-track">
+                <span>Technology</span><span>Sports</span><span>Workshops</span><span>Entertainment</span><span>Academic</span><span>Cultural</span>
+                <span>Technology</span><span>Sports</span><span>Workshops</span><span>Entertainment</span><span>Academic</span><span>Cultural</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="container" th:if="${param.loggedOut != null}">
+        <div class="alert alert-success">You have been logged out.</div>
+    </section>
+
+    <section class="container">
+        <div class="section-header">
+            <h2>Featured Upcoming Events</h2>
+            <a class="btn btn-secondary" th:href="@{/events}">View All Events &rarr;</a>
+        </div>
+
+        <div class="alert alert-warning" th:if="${#lists.isEmpty(featuredEvents)}">
+            No events are scheduled yet.
+        </div>
+
+        <div class="events-grid" th:if="${!#lists.isEmpty(featuredEvents)}">
+            <th:block th:each="event : ${featuredEvents}">
+                <article th:replace="~{fragments/layout :: eventCard(${event})}"></article>
+            </th:block>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Checkout')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('events')}"></header>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a th:href="@{/events/{id}(id=${event.id})}">&larr; Back to the event</a>
+    </div>
+
+    <div class="checkout-grid">
+        <section class="card summary-panel">
+            <span class="badge badge-category" th:text="${event.category}">Category</span>
+            <h1 th:text="${event.title}">Event title</h1>
+            <p class="small-muted" th:text="${event.venue}">Venue</p>
+
+            <div class="summary-list">
+                <div class="summary-row">
+                    <span>Date &amp; time</span>
+                    <strong th:text="${#temporals.format(event.eventDateTime, 'EEE, MMM d, yyyy • h:mm a')}">Date</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Organizer</span>
+                    <strong th:text="${event.organizer}">Organizer</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Price per ticket</span>
+                    <strong th:text="${event.free ? 'Free' : #numbers.formatDecimal(unitPrice, 1, 2) + ' EGP'}">10.00 EGP</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Seats still available</span>
+                    <strong th:text="${event.availableTickets}">0</strong>
+                </div>
+            </div>
+
+            <div class="form-group" th:if="${maxBookable > 1}">
+                <label class="form-label" for="ticketQuantity">Number of tickets</label>
+                <select id="ticketQuantity"
+                        class="form-control"
+                        name="ticketQuantity"
+                        form="paymentForm"
+                        th:attr="data-unit-price=${unitPrice}">
+                    <option th:each="i : ${#numbers.sequence(1, maxBookable)}"
+                            th:value="${i}"
+                            th:text="${i}"
+                            th:selected="${i == quantity}">1</option>
+                </select>
+                <div class="form-hint" th:text="'Maximum ' + ${maxBookable} + ' tickets per booking.'">Max 6</div>
+            </div>
+
+            <input th:if="${maxBookable == 1}" type="hidden" name="ticketQuantity" value="1" form="paymentForm">
+
+            <div class="summary-total">
+                <span>Total to pay</span>
+                <span id="summaryTotal"
+                      th:text="${event.free ? 'Free' : #numbers.formatDecimal(orderTotal, 1, 2) + ' EGP'}">0.00 EGP</span>
+            </div>
+
+            <p class="small-muted" style="margin-top: 0.85rem;">
+                Your booking reference is issued the moment the payment is accepted, and the pass is saved under
+                "My bookings".
+            </p>
+        </section>
+
+        <section class="card pay-panel">
+            <h2>Payment</h2>
+            <p class="small-muted">Choose how you want to pay.</p>
+
+            <div class="alert alert-danger" th:if="${errorMessage != null}" th:text="${errorMessage}">
+                Please check the highlighted fields.
+            </div>
+
+            <div class="payment-card-visual">
+                <div class="pc-top">
+                    <span class="pc-chip"></span>
+                    <span class="pc-brand" id="cardBrandLabel">CampusHub Pay</span>
+                </div>
+                <div class="pc-number" id="cardNumberPreview">•••• •••• •••• ••••</div>
+                <div class="pc-bottom">
+                    <div>
+                        <span>Cardholder</span>
+                        <strong id="cardNamePreview"
+                                th:text="${#strings.isEmpty(paymentForm.cardholderName) ? 'YOUR NAME' : #strings.toUpperCase(paymentForm.cardholderName)}">YOUR NAME</strong>
+                    </div>
+                    <div>
+                        <span>Expires</span>
+                        <strong id="cardExpiryPreview">MM/YY</strong>
+                    </div>
+                </div>
+            </div>
+
+            <form id="paymentForm"
+                  th:action="@{/checkout/{id}(id=${event.id})}"
+                  th:object="${paymentForm}"
+                  method="post"
+                  novalidate>
+
+                <div class="free-banner" th:if="${event.free}">
+                    This event is free, so no card is needed. Confirm below and your pass is issued right away.
+                </div>
+
+                <th:block th:if="${!event.free}">
+                    <div class="form-group">
+                        <span class="form-label">Payment method</span>
+                        <div style="display:flex;gap:0.8rem;flex-wrap:wrap;margin-top:0.3rem;">
+                            <label style="display:flex;align-items:center;gap:0.45rem;cursor:pointer;">
+                                <input type="radio" name="paymentMethod" value="card" id="pmCard" th:checked="${paymentForm.paymentMethod != 'cash'}"> Pay by card
+                            </label>
+                            <label style="display:flex;align-items:center;gap:0.45rem;cursor:pointer;">
+                                <input type="radio" name="paymentMethod" value="cash" id="pmCash" th:checked="${paymentForm.paymentMethod == 'cash'}"> Pay cash at the office
+                            </label>
+                        </div>
+                    </div>
+                    <p class="form-hint" id="cashHint" style="display:none;">
+                        Your seats are held for 6 hours. Pay the amount in cash at the admin office and show your booking reference.
+                        Your tickets are issued as soon as an administrator confirms the payment.
+                    </p>
+                    <div id="cardFields">
+                    <div class="form-group">
+                        <label class="form-label" for="cardholderName">Name on card</label>
+                        <input id="cardholderName"
+                               class="form-control"
+                               th:classappend="${fieldErrors != null and fieldErrors.containsKey('cardholderName')} ? ' is-invalid'"
+                               type="text"
+                               th:field="*{cardholderName}"
+                               autocomplete="cc-name"
+                               placeholder="Sara Ahmed"
+                               required>
+                        <div class="field-error"
+                             th:if="${fieldErrors != null and fieldErrors.containsKey('cardholderName')}"
+                             th:text="${fieldErrors.get('cardholderName')}">Name error</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="cardNumber">Card number</label>
+                        <input id="cardNumber"
+                               class="form-control"
+                               th:classappend="${fieldErrors != null and fieldErrors.containsKey('cardNumber')} ? ' is-invalid'"
+                               type="text"
+                               th:field="*{cardNumber}"
+                               inputmode="numeric"
+                               autocomplete="cc-number"
+                               placeholder="4242 4242 4242 4242"
+                               maxlength="23"
+                               required>
+                        <div class="form-hint">Test card: 4242 4242 4242 4242</div>
+                        <div class="field-error"
+                             th:if="${fieldErrors != null and fieldErrors.containsKey('cardNumber')}"
+                             th:text="${fieldErrors.get('cardNumber')}">Card error</div>
+                    </div>
+
+                    <div class="card-fields">
+                        <div class="form-group">
+                            <label class="form-label" for="expiry">Expiry</label>
+                            <input id="expiry"
+                                   class="form-control"
+                                   th:classappend="${fieldErrors != null and fieldErrors.containsKey('expiry')} ? ' is-invalid'"
+                                   type="text"
+                                   th:field="*{expiry}"
+                                   inputmode="numeric"
+                                   autocomplete="cc-exp"
+                                   placeholder="MM/YY"
+                                   maxlength="5"
+                                   required>
+                            <div class="field-error"
+                                 th:if="${fieldErrors != null and fieldErrors.containsKey('expiry')}"
+                                 th:text="${fieldErrors.get('expiry')}">Expiry error</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="cvv">CVV</label>
+                            <input id="cvv"
+                                   class="form-control"
+                                   th:classappend="${fieldErrors != null and fieldErrors.containsKey('cvv')} ? ' is-invalid'"
+                                   type="password"
+                                   th:field="*{cvv}"
+                                   inputmode="numeric"
+                                   autocomplete="cc-csc"
+                                   placeholder="123"
+                                   maxlength="4"
+                                   required>
+                            <div class="field-error"
+                                 th:if="${fieldErrors != null and fieldErrors.containsKey('cvv')}"
+                                 th:text="${fieldErrors.get('cvv')}">CVV error</div>
+                        </div>
+                    </div>
+                    </div>
+                </th:block>
+
+                <button type="submit" id="payBtn"
+                        class="btn btn-primary btn-block"
+                        style="margin-top: 0.6rem;"
+                        th:attr="data-card-label=${'Pay ' + #numbers.formatDecimal(orderTotal, 1, 2) + ' EGP and confirm'}"
+                        th:text="${event.free} ? 'Confirm free booking' : 'Pay ' + ${#numbers.formatDecimal(orderTotal, 1, 2)} + ' EGP and confirm'">
+                    Pay and confirm
+                </button>
+
+                <p class="form-hint" style="text-align: center; margin-top: 0.6rem;">
+                    You can cancel from "My bookings" and the seats go back on sale.
+                </p>
+            </form>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script>
+(function () {
+    var cash = document.getElementById("pmCash"), card = document.getElementById("pmCard");
+    if (!cash || !card) { return; }
+    var fields = document.getElementById("cardFields"), hint = document.getElementById("cashHint"), btn = document.getElementById("payBtn");
+    function sync() {
+        var isCash = cash.checked;
+        fields.style.display = isCash ? "none" : "";
+        hint.style.display = isCash ? "" : "none";
+        fields.querySelectorAll("input").forEach(function (i) { i.disabled = isCash; });
+        btn.textContent = isCash ? "Reserve and pay cash at the office" : btn.getAttribute("data-card-label");
+    }
+    cash.addEventListener("change", sync); card.addEventListener("change", sync); sync();
+})();
+</script>
+</body>
+</html>

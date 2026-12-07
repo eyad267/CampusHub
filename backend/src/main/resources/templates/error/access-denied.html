@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access denied')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('')}"></header>
+
+<main class="container">
+    <section class="card confirmation-card" style="text-align: center;">
+        <span class="badge badge-danger">403</span>
+        <h1 style="margin: 0.6rem 0 0.5rem; color: var(--navy);">This area is for administrators</h1>
+        <p style="color: var(--text-muted); margin: 0 0 1.5rem;">
+            Your account does not have permission to open that page. If you are a student, your dashboard is
+            the place to browse events and manage your tickets.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+            <a class="btn btn-primary" th:href="@{/dashboard}">My dashboard</a>
+            <a class="btn btn-secondary" th:href="@{/events}">Browse events</a>
+            <a class="btn btn-secondary" th:href="@{/}">Go home</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

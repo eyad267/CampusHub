@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${event.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('events')}"></header>
+
+<main class="container">
+    <div class="breadcrumb">
+        <a th:href="@{/events}">&larr; Back to All Events</a>
+    </div>
+
+    <div class="detail-layout">
+        <section class="card detail-card">
+            <div class="event-card-top">
+                <span class="badge badge-category" th:text="${event.category}">Category</span>
+                <span class="badge badge-danger" th:if="${event.soldOut}">Sold Out</span>
+                <span class="badge badge-warning"
+                      th:if="${!event.soldOut and event.availableTickets <= 10}"
+                      th:text="'Only ' + ${event.availableTickets} + ' tickets left'">5 left</span>
+                <span class="badge badge-success"
+                      th:if="${!event.soldOut and event.availableTickets > 10}"
+                      th:text="${event.availableTickets} + ' of ' + ${event.totalTickets} + ' available'">40 available</span>
+            </div>
+
+            <h1 style="margin: 0.4rem 0 0.75rem; color: var(--navy);" th:text="${event.title}">Event Title</h1>
+            <p style="color: var(--text-muted); margin: 0;" th:text="${event.description}">Description</p>
+
+            <div class="detail-info-grid">
+                <div>
+                    <span class="info-label">Date &amp; Time</span>
+                    <span class="info-value"
+                          th:text="${event.eventDateTime != null ? #temporals.format(event.eventDateTime, 'EEE, MMM d, yyyy • h:mm a') : ''}">Date</span>
+                </div>
+                <div>
+                    <span class="info-label">Venue</span>
+                    <span class="info-value" th:text="${event.venue}">Venue</span>
+                </div>
+                <div>
+                    <span class="info-label">Organizer</span>
+                    <span class="info-value" th:text="${event.organizer}">Organizer</span>
+                </div>
+                <div>
+                    <span class="info-label">Ticket Price</span>
+                    <span class="info-value"
+                          th:text="${event.free ? 'Free' : #numbers.formatDecimal(event.ticketPrice, 1, 2) + ' EGP'}">10.00 EGP</span>
+                </div>
+            </div>
+
+            <p class="form-hint" style="margin: 0;">
+                Cancelling a booking puts the seats back on sale.
+            </p>
+        </section>
+
+        <aside class="card detail-card">
+            <h2 style="margin: 0 0 0.35rem; color: var(--navy); font-size: 1.3rem;">Book Tickets</h2>
+            <p style="margin: 0 0 1rem; color: var(--text-muted); font-size: 0.92rem;">
+                Choose your seats, then confirm on the payment page.
+            </p>
+
+            <div class="alert alert-danger" th:if="${errorMessage != null}" th:text="${errorMessage}">
+                Validation error message
+            </div>
+
+            <div class="alert alert-warning" th:if="${event.soldOut}">
+                This event is currently sold out. Check back later in case another student cancels a booking.
+            </div>
+
+            <div class="alert alert-warning" th:if="${!event.soldOut and !event.upcoming}">
+                Ticket booking is closed because this event has already started.
+            </div>
+
+            <div th:if="${!event.soldOut and event.upcoming and currentUser == null}"
+                 class="detail-info-grid"
+                 style="grid-template-columns: 1fr; margin-top: 0.5rem;">
+                <div>
+                    <p style="margin: 0 0 0.9rem; color: var(--navy); font-weight: 600;">
+                        Please sign in with your student account to book tickets.
+                    </p>
+                    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                        <a class="btn btn-primary" th:href="@{/login}">Log In to Book</a>
+                        <a class="btn btn-secondary" th:href="@{/register}">Register</a>
+                    </div>
+                </div>
+            </div>
+
+            <form th:if="${!event.soldOut and event.upcoming and currentUser != null}"
+                  th:action="@{/checkout/{id}(id=${event.id})}"
+                  method="get">
+
+                <div class="detail-info-grid" style="margin: 0 0 1rem; grid-template-columns: 1fr;">
+                    <div>
+                        <span class="info-label">Booking As</span>
+                        <span class="info-value" th:text="${currentUser.fullName} + ' (' + ${currentUser.studentIdNumber} + ')'">Student</span>
+                        <div class="form-hint" th:text="${currentUser.email}">student@university.edu</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="ticketQuantity">Number of Tickets</label>
+                    <select id="ticketQuantity"
+                            class="form-control"
+                            name="qty"
+                            th:attr="data-unit-price=${event.ticketPrice}">
+                        <option th:each="i : ${#numbers.sequence(1, maxBookable)}"
+                                th:value="${i}"
+                                th:text="${i}">1</option>
+                    </select>
+                    <div class="form-hint"
+                         th:text="'Maximum ' + ${maxPerBooking} + ' tickets per booking (' + ${event.availableTickets} + ' currently available).'">
+                        Max 6 tickets
+                    </div>
+                </div>
+
+                <div class="summary-box">
+                    <span>Estimated Total</span>
+                    <span id="estimatedTotal"
+                          th:attr="data-unit-price=${event.ticketPrice}"
+                          th:text="${event.free ? 'Free (0.00 EGP)' : #numbers.formatDecimal(event.ticketPrice, 1, 2) + ' EGP'}">10.00 EGP</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Continue to payment</button>
+            </form>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

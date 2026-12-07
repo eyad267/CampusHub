@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ticket')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('tickets')}"></header>
+<main class="container">
+    <div class="page-header"><h1 th:text="${ticket.event.title}">Event</h1><p th:text="${ticket.event.venue}">Venue</p></div>
+    <section class="panel"><div class="panel-body">
+        <p><strong>Ticket code:</strong> <span th:text="${ticket.ticketCode}">TKT-XXXX</span></p>
+        <p><strong>Status:</strong> <span th:text="${ticket.ticketStatus}">VALID</span></p>
+        <p th:text="${ticket.event.eventDateTime != null ? #temporals.format(ticket.event.eventDateTime, 'EEE, MMM d, yyyy • h:mm a') : ''}">Date</p>
+        <img th:src="@{/tickets/{c}/qr.png(c=${ticket.ticketCode})}" alt="Ticket QR code" width="280" height="280">
+        <p><a th:href="@{/tickets}">&larr; All tickets</a></p>
+    </div></section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
