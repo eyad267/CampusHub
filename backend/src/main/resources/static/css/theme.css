@@ -505,4 +505,16 @@ body:has(.split-auth) .navbar .container.navbar-inner { grid-template-columns: 1
     .sidebar-brand { margin-bottom: .6rem; }
     .sidebar-link { padding: .55rem .9rem !important; font-size: .92rem; }
 }
-@media (max-width: 640px) { .kpi-value { font-size: 1.5rem; } .topbar-actions { width: 100%; } }
+@media (max-width: 640px) {
+    .kpi-card { padding: .9rem .95rem; }
+    .kpi-head { gap: .35rem; }
+    .kpi-label { font-size: .72rem; min-width: 0; }
+    .kpi-icon { flex: 0 0 auto; }
+    .kpi-value { font-size: 1.1rem; white-space: normal; overflow-wrap: anywhere; }
+    .topbar-actions { width: 100%; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table-wrap .data-table { min-width: 600px; }
+    .table-wrap .data-table th { white-space: nowrap; }
+    .table-wrap .data-table th,
+    .table-wrap .data-table td { padding: .55rem .65rem; font-size: .84rem; }
+}
